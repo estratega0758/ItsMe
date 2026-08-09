@@ -1,40 +1,34 @@
 # Repository Guidelines
 
-## Project Structure & Module Organization
+## Project Structure
 
-This repository is currently an empty scaffold: no application source, tests, assets, or build configuration are committed yet. As implementation is added, keep the top level predictable:
+- `src/` contains the React application.
+- `src/data/questions.json` is the replaceable question bank; do not hard-code pilot questions in components.
+- `src/components/` contains screens and reusable fields, while `src/lib/` contains storage, progress, result filtering, and share-codec logic.
+- `tests/` contains Vitest tests for framework-independent behavior.
+- `docs/` records technical decisions and temporary pilot assumptions.
 
-- `src/` — production code, organized by feature or domain.
-- `tests/` — automated tests mirroring the `src/` structure.
-- `assets/` — images, fixtures, and other non-code resources.
-- `docs/` — developer or user documentation.
+## Development Commands
 
-Keep generated output and local dependencies out of version control (for example, `dist/`, `build/`, and `node_modules/`).
-
-## Build, Test, and Development Commands
-
-No build, test, or local-development commands are configured yet. When a toolchain is introduced, expose stable commands through its standard manifest (such as `package.json` scripts or a `Makefile`) and update this guide. Typical names are:
-
-```text
-npm run dev    # start the local development server
-npm test       # run the automated test suite
-npm run build  # create a production build
+```bash
+npm install          # install dependencies
+npm run dev          # start the Vite development server
+npm test             # run the Vitest suite
+npm run typecheck    # validate TypeScript
+npm run build        # create the production bundle
+npm run preview      # serve the production bundle locally
 ```
 
-Use only commands supported by the chosen stack, and document required setup or services alongside them.
+Run `npm test`, `npm run typecheck`, and `npm run build` before opening a pull request. No server or database is required for the pilot.
 
-## Coding Style & Naming Conventions
+## Coding Style
 
-No formatter or linter is configured yet. Use the ecosystem’s canonical formatter once a language is selected; use spaces rather than tabs, with two-space indentation for JSON, YAML, and JavaScript/TypeScript. Prefer `camelCase` for functions and variables, `PascalCase` for types and components, and descriptive `kebab-case` filenames. Add formatter and linter configuration to the repository rather than relying on editor defaults.
+Use TypeScript with two-space indentation and semicolons, matching the existing files, and keep React components focused on presentation and interaction. Use `PascalCase` for components and types, `camelCase` for functions and variables, and `kebab-case` for CSS class names. Keep business rules in `src/lib/` and keep question content in JSON. Use the existing CSS variables and theme classes before adding one-off colors.
 
-## Testing Guidelines
+## Testing
 
-There is no testing framework or coverage threshold yet. Place tests in `tests/`, mirror production paths, and use the framework’s conventional names such as `*.test.*` or `*_test.*`. Every feature and bug fix should include focused automated coverage; add a regression test for each resolved defect.
+Add or update Vitest coverage for progress calculations, 300/500-character limits, skipped answers, empty-section filtering, local draft parsing, and share payload compatibility. Use `*.test.ts` names under `tests/`. Test the mobile layout and direct `?data=` links manually when changing screens or CSS.
 
-## Commit & Pull Request Guidelines
+## Pull Requests and Security
 
-There is no existing Git history from which to infer a project convention. Use short, imperative, focused commits with a conventional prefix, for example `feat: add user profile` or `fix: handle empty response`. Pull requests should describe the change and motivation, list validation commands and results, link a relevant issue when one exists, include screenshots for UI changes, and call out configuration or environment-variable changes.
-
-## Security & Configuration
-
-Never commit credentials, tokens, or private certificates. Use environment variables and provide a non-secret `.env.example` when configuration is required. Keep dependency and generated files reviewable and update this guide whenever the project’s setup changes.
+Use short imperative commits with prefixes such as `feat:`, `fix:`, or `docs:`. PRs should explain the user flow affected and list validation commands. Never commit `.env` or secrets; use `.env.example`. Pilot share URLs contain answer data and must not be treated as a secure production storage mechanism.

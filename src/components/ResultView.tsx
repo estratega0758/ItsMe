@@ -10,6 +10,7 @@ interface ResultViewProps {
   readOnly?: boolean;
   onEdit?: () => void;
   onChangeTheme?: () => void;
+  onCopyLink?: () => Promise<ShareResult>;
   onShare?: () => Promise<ShareResult>;
   onHome?: () => void;
 }
@@ -28,6 +29,7 @@ export function ResultView({
   readOnly = false,
   onEdit,
   onChangeTheme,
+  onCopyLink,
   onShare,
   onHome,
 }: ResultViewProps) {
@@ -63,6 +65,22 @@ export function ResultView({
     }
   }
 
+  async function copyLink() {
+    if (!onCopyLink) {
+      return;
+    }
+
+    setShareMessage(null);
+    setManualShareUrl(null);
+    try {
+      const result = await onCopyLink();
+      setShareMessage(shareMessages[result.method]);
+      setManualShareUrl(result.url);
+    } catch {
+      setShareMessage("공유 링크를 준비하지 못했어요. 다시 시도해주세요.");
+    }
+  }
+
   return (
     <main className={`result-screen page-shell theme-${documentData.theme}`}>
       <header className="result-toolbar">
@@ -83,6 +101,9 @@ export function ResultView({
           <div className="document-cover__title">
             <span>About</span>
             <h1>{getDisplayName(documentData.name)}</h1>
+            {documentData.mbti && (
+              <p className="document-cover__mbti">MBTI · {documentData.mbti}</p>
+            )}
           </div>
           <p className="document-cover__note">
             조금 더 천천히, 나를 알아가는 방법.
@@ -136,6 +157,9 @@ export function ResultView({
           </button>
           <button className="secondary-button" type="button" onClick={onChangeTheme}>
             테마 변경
+          </button>
+          <button className="secondary-button" type="button" onClick={copyLink}>
+            공유 링크 복사
           </button>
           <button className="primary-button" type="button" onClick={() => setIsConfirmOpen(true)}>
             카카오톡 공유하기

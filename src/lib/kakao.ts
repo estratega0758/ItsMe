@@ -129,3 +129,18 @@ export async function shareDocument(payload: SharePayload): Promise<ShareResult>
 
   return { method: "url", url };
 }
+
+export async function copyShareLink(payload: SharePayload): Promise<ShareResult> {
+  const url = buildShareUrl(payload);
+
+  if (typeof navigator !== "undefined" && navigator.clipboard) {
+    try {
+      await navigator.clipboard.writeText(url);
+      return { method: "clipboard", url };
+    } catch {
+      // 클립보드 권한이 없는 환경에서는 URL을 화면에 남깁니다.
+    }
+  }
+
+  return { method: "url", url };
+}

@@ -11,6 +11,7 @@ import type {
 } from "../types";
 
 export const DEFAULT_THEME: ThemeId = "minimal";
+export const MAX_MULTI_SELECT = 3;
 
 const THEME_IDS: ThemeId[] = ["minimal", "editorial", "casual", "dark"];
 
@@ -30,11 +31,19 @@ export function clampText(value: string, maxLength?: number): string {
   return Array.from(value).slice(0, maxLength).join("");
 }
 
+export function normalizeMbti(value: unknown): string {
+  if (typeof value !== "string") {
+    return "";
+  }
+
+  return value.replace(/[^a-z]/gi, "").slice(0, 4).toUpperCase();
+}
+
 export function normalizeAnswer(
   question: Question,
   value: unknown,
 ): AnswerValue | undefined {
-  if (question.type === "single_choice") {
+  if (question.type === "single_choice" || question.type === "balance") {
     if (
       typeof value === "string" &&
       question.options?.includes(value)
@@ -42,6 +51,27 @@ export function normalizeAnswer(
       return value;
     }
     return undefined;
+  }
+
+  if (question.type === "scale") {
+    const min = question.scaleMin ?? 1;
+    const max = question.scaleMax ?? 5;
+    const numericValue =
+      typeof value === "number"
+        ? value
+        : typeof value === "string"
+          ? Number(value)
+          : Number.NaN;
+
+    if (
+      !Number.isInteger(numericValue) ||
+      numericValue < min ||
+      numericValue > max
+    ) {
+      return undefined;
+    }
+
+    return String(numericValue);
   }
 
   if (question.type === "multi_choice") {
@@ -53,7 +83,8 @@ export function normalizeAnswer(
       (item): item is string =>
         typeof item === "string" && question.options?.includes(item) === true,
     );
-    return [...new Set(validValues)];
+    const maxSelections = Math.max(1, question.maxSelections ?? MAX_MULTI_SELECT);
+    return [...new Set(validValues)].slice(0, maxSelections);
   }
 
   if (typeof value !== "string") {
@@ -106,6 +137,21 @@ export function getProgress(
 
 export function formatAnswer(question: Question, value: unknown): string {
   const normalized = normalizeAnswer(question, value);
+
+  if (question.type === "scale" && typeof normalized === "string") {
+    const min = question.scaleMin ?? 1;
+    const max = question.scaleMax ?? 5;
+    const numericValue = Number(normalized);
+    const endpointLabel =
+      numericValue === min
+        ? question.scaleMinLabel
+        : numericValue === max
+          ? question.scaleMaxLabel
+          : undefined;
+
+    return endpointLabel ? `${normalized} · ${endpointLabel}` : `${normalized} / ${max}`;
+  }
+
   return Array.isArray(normalized) ? normalized.join(", ") : normalized ?? "";
 }
 
@@ -138,6 +184,7 @@ export function createEmptyDraft(): Draft {
   return {
     version: 1,
     name: "",
+    mbti: "",
     answers: {},
     skipped: [],
     theme: DEFAULT_THEME,
@@ -152,9 +199,16 @@ export function createSharePayload(
   const questionsById = new Map(
     questionBank.questions.map((question) => [question.id, question]),
   );
+  const knownIds = new Set(questionBank.questions.map((question) => question.id));
+  const skipped = [...new Set(draft.skipped)].filter((id) => knownIds.has(id));
+  const skippedIds = new Set(skipped);
   const answers: Answers = {};
 
   for (const [questionId, value] of Object.entries(draft.answers)) {
+    if (skippedIds.has(questionId)) {
+      continue;
+    }
+
     const question = questionsById.get(questionId);
     const normalized = question ? normalizeAnswer(question, value) : undefined;
     if (
@@ -166,14 +220,13 @@ export function createSharePayload(
     }
   }
 
-  const knownIds = new Set(questionBank.questions.map((question) => question.id));
-
   return {
     version: 1,
     relationshipId: questionBank.relationshipId,
     name: getDisplayName(draft.name),
+    mbti: normalizeMbti(draft.mbti),
     answers,
-    skipped: [...new Set(draft.skipped)].filter((id) => knownIds.has(id)),
+    skipped,
     theme: isThemeId(draft.theme) ? draft.theme : DEFAULT_THEME,
   };
 }
@@ -185,6 +238,7 @@ export function normalizeSharePayload(
   const draft: Draft = {
     version: 1,
     name: payload.name,
+    mbti: payload.mbti,
     answers: payload.answers,
     skipped: payload.skipped,
     theme: payload.theme,

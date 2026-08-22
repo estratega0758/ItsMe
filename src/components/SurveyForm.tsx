@@ -10,6 +10,7 @@ interface SurveyFormProps {
   questionBank: QuestionBank;
   onHome: () => void;
   onNameChange: (name: string) => void;
+  onMbtiChange: (mbti: string) => void;
   onAnswerChange: (questionId: string, value: AnswerValue) => void;
   onSkippedChange: (questionId: string, skipped: boolean) => void;
   onComplete: () => void;
@@ -22,6 +23,7 @@ export function SurveyForm({
   questionBank,
   onHome,
   onNameChange,
+  onMbtiChange,
   onAnswerChange,
   onSkippedChange,
   onComplete,
@@ -42,21 +44,37 @@ export function SurveyForm({
           답하고 싶은 만큼만 답해도 좋아요. 마음에 들지 않는 질문은
           <br className="desktop-only" /> 미작성으로 넘길 수 있어요.
         </p>
+        <ul className="survey-rules">
+          <li>고민되면 직감으로 5초 안에 골라보세요.</li>
+          <li>답하기 싫은 문항은 패스해도 괜찮아요.</li>
+          <li>이름·나이·직장·주소 같은 개인정보는 적지 마세요.</li>
+        </ul>
       </section>
 
       <section className="name-field" aria-labelledby="name-field-title">
-        <div>
+        <div className="name-field__copy">
           <span className="section-kicker">COVER</span>
-          <h2 id="name-field-title">소개서에 표시할 이름</h2>
+          <h2 id="name-field-title">이름이나 닉네임을 알려주세요</h2>
         </div>
-        <input
-          type="text"
-          value={draft.name}
-          maxLength={40}
-          placeholder="이름 또는 닉네임"
-          onChange={(event) => onNameChange(event.target.value)}
-          aria-label="소개서에 표시할 이름"
-        />
+        <div className="name-field__inputs">
+          <input
+            type="text"
+            value={draft.name}
+            maxLength={40}
+            placeholder="이름 또는 닉네임"
+            onChange={(event) => onNameChange(event.target.value)}
+            aria-label="이름이나 닉네임을 알려주세요"
+          />
+          <input
+            type="text"
+            value={draft.mbti ?? ""}
+            maxLength={4}
+            placeholder="MBTI (예: INFP)"
+            autoCapitalize="characters"
+            onChange={(event) => onMbtiChange(event.target.value)}
+            aria-label="MBTI"
+          />
+        </div>
       </section>
 
       <div className="survey-sections">

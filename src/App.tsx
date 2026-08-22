@@ -5,11 +5,12 @@ import { HomeScreen } from "./components/HomeScreen";
 import { ResultView } from "./components/ResultView";
 import { SurveyForm } from "./components/SurveyForm";
 import { ThemePicker } from "./components/ThemePicker";
-import { shareDocument } from "./lib/kakao";
+import { copyShareLink, shareDocument } from "./lib/kakao";
 import {
   createEmptyDraft,
   createSharePayload,
   getProgress,
+  normalizeMbti,
   normalizeSharePayload,
 } from "./lib/questionnaire";
 import { readSharePayloadFromLocation } from "./lib/shareCodec";
@@ -146,6 +147,18 @@ export default function App() {
     setScreen("home");
   }
 
+  function handleRestart() {
+    if (
+      typeof window !== "undefined" &&
+      !window.confirm("현재 작성한 내용이 모두 초기화됩니다. 처음부터 작성할까요?")
+    ) {
+      return;
+    }
+
+    setDraft(createEmptyDraft());
+    setScreen("survey");
+  }
+
   function handleComplete() {
     if (progress.percent === 100) {
       setScreen("themes");
@@ -186,6 +199,7 @@ export default function App() {
           questionBank={questionBank}
           onHome={handleHome}
           onNameChange={(name) => updateDraft((current) => ({ ...current, name }))}
+          onMbtiChange={(mbti) => updateDraft((current) => ({ ...current, mbti: normalizeMbti(mbti) }))}
           onAnswerChange={handleAnswerChange}
           onSkippedChange={handleSkippedChange}
           onComplete={handleComplete}
@@ -210,6 +224,7 @@ export default function App() {
           questionBank={questionBank}
           onEdit={() => setScreen("survey")}
           onChangeTheme={() => setScreen("themes")}
+          onCopyLink={() => copyShareLink(getOwnSharePayload())}
           onShare={() => shareDocument(getOwnSharePayload())}
           onHome={handleHome}
         />
@@ -221,6 +236,7 @@ export default function App() {
         hasDraft={progress.completed > 0 || draft.name.trim().length > 0}
         progress={progress}
         onStart={() => setScreen("survey")}
+        onRestart={handleRestart}
       />
     );
   }

@@ -241,8 +241,23 @@ textarea:focus-visible {
   line-height: 1.9;
 }
 
+.hero-meta {
+  margin: -18px 0 26px;
+  color: #8e887d;
+  font-family: "DM Mono", monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+}
+
 .hero-button {
   min-width: 248px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
 }
 
 .resume-hint {
@@ -440,12 +455,30 @@ textarea:focus-visible {
   font-size: clamp(2.3rem, 6vw, 4.5rem);
 }
 
-.survey-intro > p:last-child,
+.survey-intro > p:last-of-type,
 .theme-intro > p:last-child {
   margin: 24px 0 0;
   color: var(--muted);
   font-size: 0.86rem;
   line-height: 1.8;
+}
+
+.survey-rules {
+  display: grid;
+  gap: 6px;
+  margin: 19px 0 0;
+  padding: 0;
+  color: #8f897e;
+  font-size: 0.72rem;
+  list-style: none;
+}
+
+.survey-rules li::before {
+  display: inline-block;
+  width: 18px;
+  color: #bd7652;
+  content: "·";
+  font-weight: 700;
 }
 
 .name-field {
@@ -467,8 +500,16 @@ textarea:focus-visible {
   letter-spacing: -0.055em;
 }
 
-.name-field input {
+.name-field__inputs {
+  display: flex;
   width: min(100%, 260px);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.name-field input {
+  width: 100%;
   border: 0;
   border-bottom: 1px solid rgba(32, 34, 31, 0.25);
   outline: 0;
@@ -565,6 +606,8 @@ textarea:focus-visible {
   margin: 8px 0 0 34px;
   color: #a09b91;
   font-size: 0.73rem;
+  line-height: 1.7;
+  white-space: pre-line;
 }
 
 .choice-list {
@@ -574,6 +617,10 @@ textarea:focus-visible {
 }
 
 .choice-list--multi {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.choice-list--balance {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -619,6 +666,75 @@ textarea:focus-visible {
   border-radius: 50%;
   background: currentColor;
   content: "";
+}
+
+.choice-list--balance .choice-button {
+  min-height: 58px;
+  justify-content: center;
+  text-align: center;
+}
+
+.balance-option__label {
+  color: #bd7652;
+  font-family: "DM Mono", monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+
+.scale-answer {
+  margin: 20px 0 18px 34px;
+}
+
+.scale-answer__labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: #9b968c;
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
+.scale-answer__labels span:last-child {
+  text-align: right;
+}
+
+.scale-answer__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(42px, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.scale-answer__option {
+  min-height: 40px;
+  border: 1px solid rgba(32, 34, 31, 0.14);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.45);
+  color: #68665f;
+  font-family: "DM Mono", monospace;
+  font-size: 0.76rem;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+}
+
+.scale-answer__option:hover:not(:disabled) {
+  border-color: rgba(198, 116, 77, 0.45);
+}
+
+.scale-answer__option.is-selected {
+  border-color: #c57851;
+  background: #f5e2d1;
+  color: #934e37;
+}
+
+.scale-answer__option:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.scale-answer__hint {
+  margin: 8px 0 0;
+  color: #a19d93;
+  font-size: 0.68rem;
 }
 
 .text-answer {
@@ -994,6 +1110,14 @@ textarea:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.document-cover__mbti {
+  margin: 14px 0 0;
+  color: var(--theme-accent);
+  font-family: "DM Mono", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
 .document-cover__note {
   margin: 33px 0 0;
   color: var(--theme-muted);
@@ -1285,6 +1409,15 @@ textarea:focus-visible {
     font-size: 0.82rem;
   }
 
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-actions .hero-button {
+    width: 100%;
+  }
+
   .desktop-only {
     display: none;
   }
@@ -1314,8 +1447,12 @@ textarea:focus-visible {
     padding: 19px 0;
   }
 
-  .name-field input {
+  .name-field__inputs {
     width: 100%;
+    align-items: stretch;
+  }
+
+  .name-field input {
     text-align: left;
   }
 
@@ -1337,6 +1474,7 @@ textarea:focus-visible {
 
   .question-helper,
   .choice-list,
+  .scale-answer,
   .text-answer,
   .skip-toggle {
     margin-left: 0;
@@ -1344,6 +1482,14 @@ textarea:focus-visible {
 
   .choice-list--multi {
     grid-template-columns: 1fr;
+  }
+
+  .choice-list--balance {
+    grid-template-columns: 1fr;
+  }
+
+  .scale-answer__options {
+    gap: 5px;
   }
 
   .survey-complete-card {

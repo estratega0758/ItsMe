@@ -1,5 +1,5 @@
 import type { Answers, Draft, ThemeId } from "../types";
-import { isThemeId } from "./questionnaire";
+import { isThemeId, normalizeMbti } from "./questionnaire";
 
 export const DRAFT_STORAGE_KEY = "itsme:draft:v1";
 
@@ -49,6 +49,7 @@ export function parseDraft(value: unknown): Draft | null {
   return {
     version: 1,
     name: typeof value.name === "string" ? value.name : "",
+    mbti: normalizeMbti(value.mbti),
     answers: normalizeAnswers(value.answers),
     skipped: Array.isArray(value.skipped)
       ? value.skipped.filter((item): item is string => typeof item === "string")

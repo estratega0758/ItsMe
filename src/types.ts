@@ -2,7 +2,9 @@ export type QuestionType =
   | "single_choice"
   | "multi_choice"
   | "short_text"
-  | "long_text";
+  | "long_text"
+  | "scale"
+  | "balance";
 
 export type AnswerValue = string | string[];
 export type Answers = Record<string, AnswerValue>;
@@ -15,9 +17,14 @@ export interface Question {
   type: QuestionType;
   question: string;
   options?: string[];
+  maxSelections?: number;
   maxLength?: number;
   placeholder?: string;
   helper?: string;
+  scaleMin?: number;
+  scaleMax?: number;
+  scaleMinLabel?: string;
+  scaleMaxLabel?: string;
 }
 
 export interface SurveySection {
@@ -38,6 +45,7 @@ export interface QuestionBank {
 export interface Draft {
   version: 1;
   name: string;
+  mbti?: string;
   answers: Answers;
   skipped: string[];
   theme: ThemeId;
@@ -48,6 +56,7 @@ export interface SharePayload {
   version: 1;
   relationshipId: string;
   name: string;
+  mbti?: string;
   answers: Answers;
   skipped: string[];
   theme: ThemeId;

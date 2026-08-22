@@ -3,7 +3,7 @@ import {
   decompressFromEncodedURIComponent,
 } from "lz-string";
 import type { Answers, SharePayload } from "../types";
-import { isThemeId } from "./questionnaire";
+import { isThemeId, normalizeMbti } from "./questionnaire";
 
 export class ShareDataError extends Error {
   constructor(message = "공유 데이터를 읽을 수 없습니다.") {
@@ -76,15 +76,19 @@ export function decodeSharePayload(encoded: string): SharePayload {
     typeof value.name !== "string" ||
     !isThemeId(value.theme) ||
     !Array.isArray(value.skipped) ||
-    !value.skipped.every((item) => typeof item === "string")
+    !value.skipped.every((item) => typeof item === "string") ||
+    (value.mbti !== undefined && typeof value.mbti !== "string")
   ) {
     throw new ShareDataError();
   }
+
+  const normalizedMbti = normalizeMbti(value.mbti);
 
   return {
     version: 1,
     relationshipId: value.relationshipId,
     name: value.name,
+    ...(value.mbti !== undefined ? { mbti: normalizedMbti } : {}),
     answers: normalizeAnswers(value.answers),
     skipped: [...new Set(value.skipped)],
     theme: value.theme,

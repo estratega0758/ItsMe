@@ -1,4 +1,5 @@
 import type { AnswerValue, Question } from "../types";
+import { MAX_MULTI_SELECT, normalizeAnswer } from "../lib/questionnaire";
 
 interface QuestionFieldProps {
   question: Question;
@@ -16,10 +17,27 @@ export function QuestionField({
   onSkippedChange,
 }: QuestionFieldProps) {
   const textValue = typeof answer === "string" ? answer : "";
-  const selectedValues = Array.isArray(answer) ? answer : [];
+  const normalizedAnswer = normalizeAnswer(question, answer);
+  const selectedValues = Array.isArray(normalizedAnswer) ? normalizedAnswer : [];
+  const maxSelections = Math.max(1, question.maxSelections ?? MAX_MULTI_SELECT);
+  const scaleMin = question.scaleMin ?? 1;
+  const scaleMax = Math.max(scaleMin, question.scaleMax ?? 5);
+  const scaleValues = Array.from(
+    { length: scaleMax - scaleMin + 1 },
+    (_, index) => scaleMin + index,
+  );
+  const selectedScaleValue =
+    question.type === "scale" && typeof normalizedAnswer === "string"
+      ? normalizedAnswer
+      : "";
 
   function toggleOption(option: string) {
-    const next = selectedValues.includes(option)
+    const isSelected = selectedValues.includes(option);
+    if (!isSelected && selectedValues.length >= maxSelections) {
+      return;
+    }
+
+    const next = isSelected
       ? selectedValues.filter((value) => value !== option)
       : [...selectedValues, option];
     onChange(next);
@@ -38,18 +56,68 @@ export function QuestionField({
         <div className="choice-list" role="radiogroup" aria-label={question.question}>
           {question.options?.map((option) => (
             <button
-              className={`choice-button ${answer === option ? "is-selected" : ""}`}
+              className={`choice-button ${normalizedAnswer === option ? "is-selected" : ""}`}
               type="button"
               key={option}
               disabled={skipped}
               role="radio"
-              aria-checked={answer === option}
+              aria-checked={normalizedAnswer === option}
               onClick={() => onChange(option)}
             >
               <span className="choice-marker" aria-hidden="true" />
               {option}
             </button>
           ))}
+        </div>
+      )}
+
+      {question.type === "balance" && (
+        <div className="choice-list choice-list--balance" role="radiogroup" aria-label={question.question}>
+          {question.options?.map((option, index) => (
+            <button
+              className={`choice-button ${normalizedAnswer === option ? "is-selected" : ""}`}
+              type="button"
+              key={option}
+              disabled={skipped}
+              role="radio"
+              aria-checked={normalizedAnswer === option}
+              onClick={() => onChange(option)}
+            >
+              <span className="balance-option__label">{index === 0 ? "A" : "B"}</span>
+              <span>{option}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {question.type === "scale" && (
+        <div className="scale-answer">
+          <div className="scale-answer__labels">
+            <span>{scaleMin} · {question.scaleMinLabel}</span>
+            <span>{scaleMax} · {question.scaleMaxLabel}</span>
+          </div>
+          <div className="scale-answer__options" role="radiogroup" aria-label={question.question}>
+            {scaleValues.map((value) => {
+              const valueString = String(value);
+              const isSelected = selectedScaleValue === valueString;
+              return (
+                <button
+                  className={`scale-answer__option ${isSelected ? "is-selected" : ""}`}
+                  type="button"
+                  key={value}
+                  disabled={skipped}
+                  role="radio"
+                  aria-checked={isSelected}
+                  onClick={() => onChange(valueString)}
+                >
+                  {value}
+                </button>
+              );
+            })}
+          </div>
+          <p className="scale-answer__hint">
+            {selectedScaleValue ? `선택한 점수: ${selectedScaleValue}` : "직감으로 골라보세요"}
+          </p>
         </div>
       )}
 
@@ -62,7 +130,7 @@ export function QuestionField({
                 className={`choice-button ${isSelected ? "is-selected" : ""}`}
                 type="button"
                 key={option}
-                disabled={skipped}
+                disabled={skipped || (!isSelected && selectedValues.length >= maxSelections)}
                 aria-pressed={isSelected}
                 onClick={() => toggleOption(option)}
               >

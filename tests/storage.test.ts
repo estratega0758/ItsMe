@@ -7,6 +7,7 @@ describe("draft storage parsing", () => {
       parseDraft({
         version: 1,
         name: "민지",
+        mbti: "infp",
         answers: { one: "answer", many: ["a", "b"], bad: 42 },
         skipped: ["later", 3],
         theme: "dark",
@@ -15,6 +16,7 @@ describe("draft storage parsing", () => {
     ).toEqual({
       version: 1,
       name: "민지",
+      mbti: "INFP",
       answers: { one: "answer", many: ["a", "b"] },
       skipped: ["later"],
       theme: "dark",

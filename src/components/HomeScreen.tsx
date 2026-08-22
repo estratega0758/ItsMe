@@ -5,9 +5,10 @@ interface HomeScreenProps {
   hasDraft: boolean;
   progress: Progress;
   onStart: () => void;
+  onRestart: () => void;
 }
 
-export function HomeScreen({ hasDraft, progress, onStart }: HomeScreenProps) {
+export function HomeScreen({ hasDraft, progress, onStart, onRestart }: HomeScreenProps) {
   return (
     <main className="home-screen page-shell">
       <header className="home-header">
@@ -18,21 +19,30 @@ export function HomeScreen({ hasDraft, progress, onStart }: HomeScreenProps) {
       <section className="hero-block" aria-labelledby="home-title">
         <p className="eyebrow">A softer way to introduce yourself</p>
         <h1 id="home-title">
-          나를 조금 더 잘 설명하는
+          나를 한 번 돌아보고,
           <br />
-          <em>소개서</em>를 만들어보세요.
+          <em>나답게 소개해보세요.</em>
         </h1>
         <p className="hero-copy">
-          정해진 질문에 천천히 답하며, 평범한 프로필보다 조금 더 깊은
-          <br className="desktop-only" /> 나의 사용설명서를 완성해요.
+          가벼운 질문에 답하며 내 취향과 관계에 대한 생각을 천천히 돌아보고,
+          <br className="desktop-only" /> 완성한 소개서로 지금의 나를 자연스럽게 전해보세요.
         </p>
+        <p className="hero-meta">약 5분 · 총 30문항 · 대부분 객관식</p>
 
-        <button className="primary-button hero-button" type="button" onClick={onStart}>
-          <span>{hasDraft ? "이어서 작성하기" : "나를 소개하는 문서 만들기"}</span>
-          <span className="button-arrow" aria-hidden="true">
-            ↗
-          </span>
-        </button>
+        <div className="hero-actions">
+          <button className="primary-button hero-button" type="button" onClick={onStart}>
+            <span>{hasDraft ? "이어서 작성하기" : "나를 소개하는 문서 만들기"}</span>
+            <span className="button-arrow" aria-hidden="true">
+              ↗
+            </span>
+          </button>
+
+          {hasDraft && (
+            <button className="secondary-button hero-button" type="button" onClick={onRestart}>
+              처음부터 작성하기
+            </button>
+          )}
+        </div>
 
         {hasDraft && (
           <div className="resume-hint" role="status">
